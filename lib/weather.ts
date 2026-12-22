@@ -25,9 +25,9 @@ export function parsePower(json: unknown): WeatherHour[] | string {
   const hours = Object.keys(p.T2M).sort();
   const out: WeatherHour[] = [];
   for (const t of hours) {
-    const row = { t, tC: p.T2M[t], rh: p.RH2M[t], ghi: Math.max(0, p.ALLSKY_SFC_SW_DWN[t]), wind: p.WS2M[t] };
-    if ([row.tC, row.rh, row.ghi, row.wind].some((v) => v === undefined || v <= -900)) continue;
-    out.push(row);
+    const raw = [p.T2M[t], p.RH2M[t], p.ALLSKY_SFC_SW_DWN[t], p.WS2M[t]];
+    if (raw.some((v) => typeof v !== "number" || v <= -900)) continue; // -999 marks missing values
+    out.push({ t, tC: raw[0], rh: raw[1], ghi: Math.max(0, raw[2]), wind: raw[3] });
   }
   return out.length >= 24 ? out : "NASA POWER returned too little data for those dates.";
 }
