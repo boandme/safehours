@@ -10,7 +10,7 @@ interface Row {
 
 function cell(h: number | null) {
   if (h === null) return { text: "72+ h", cls: "bg-sage-soft text-sage" };
-  if (h < 24) return { text: `${h} h`, cls: "bg-brand-soft text-brand-dark" };
+  if (h < 24) return { text: `${h} h`, cls: "bg-red-100 text-red-800" };
   return { text: `${h} h`, cls: "bg-warn-soft text-warn" };
 }
 
