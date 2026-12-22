@@ -35,5 +35,6 @@ export function parseScenario(v: unknown, nHours: number): Scenario {
     outageHours: Math.round(num(r.outageHours, 1, nHours - start, Math.min(72, nHours - start))),
     nightVent: r.nightVent === true,
     nightAch: num(r.nightAch, 0, 20, 5),
+    thresholdF: r.thresholdF === 90 ? 90 : 103,
   };
 }

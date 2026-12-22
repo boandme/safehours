@@ -37,7 +37,7 @@ export default function Method() {
         Indoor heat index uses the NOAA/NWS Rothfusz regression with the NWS low- and high-humidity adjustments and the simple Steadman-consistent
         formula below 80°F. Categories follow NWS: Caution 80°F, Extreme caution 90°F, Danger 103°F, Extreme danger 125°F. &quot;Safe hours&quot; is the
         time from the power cut until the indoor heat index first reaches Danger. Heat index was designed for shade with a light breeze, and
-        older adults, infants and people with chronic illness can be harmed below these thresholds, so the result is a comparison, not a guarantee.
+        older adults, infants and people with chronic illness can be harmed below these thresholds, so the result is a comparison, not a guarantee. For homes with such occupants the simulator can count safe hours to Extreme caution (90°F) instead, a more cautious cut-off chosen for planning, not a clinical threshold.
       </p>
 
       <h2 className="mt-10 text-xl font-semibold">4. Upgrades and the cool room</h2>

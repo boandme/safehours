@@ -109,3 +109,12 @@ describe("cool room and inputs", () => {
     expect(Array.isArray(r) && r.length).toBe(29);
   });
 });
+
+describe("vulnerable-occupant threshold", () => {
+  it("counting to 90F gives fewer safe hours than counting to 103F", () => {
+    const phx = EVENTS.find((e) => e.key === "phoenix-2023")!;
+    const sc = { setpointC: 25, outageStartHour: 24, outageHours: 72, nightVent: false, nightAch: 5 };
+    const h = simulate(HOMES[0], phx.hours, sc);
+    expect(summarize(h, { ...sc, thresholdF: 90 }).hoursToDanger!).toBeLessThan(summarize(h, sc).hoursToDanger!);
+  });
+});

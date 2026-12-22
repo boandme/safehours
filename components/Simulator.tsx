@@ -46,6 +46,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
   const [start, setStart] = useState(24);
   const [dur, setDur] = useState(72);
   const [battery, setBattery] = useState(5);
+  const [threshold, setThreshold] = useState<103 | 90>(103);
   const [unit, setUnit] = useState<"F" | "C">("F");
   const [res, setRes] = useState<Res | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
       fetch("/api/simulate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...(custom ? { weather: custom.hours } : { eventKey }), home, scenario: { outageStartHour: start, outageHours: dur }, batteryKWh: battery }),
+        body: JSON.stringify({ ...(custom ? { weather: custom.hours } : { eventKey }), home, scenario: { outageStartHour: start, outageHours: dur, thresholdF: threshold }, batteryKWh: battery }),
         signal: ctrl.signal,
       })
         .then((r) => r.json())
@@ -71,7 +72,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
       ctrl.abort();
       clearTimeout(t);
     };
-  }, [eventKey, custom, home, start, dur, battery]);
+  }, [eventKey, custom, home, start, dur, battery, threshold]);
 
   const maxStart = weather.length - 2;
   const safeStart = Math.min(start, maxStart);
@@ -133,6 +134,13 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
             <label className="label" htmlFor="dur">Outage length <span className="normal-case tabular">{Math.min(dur, weather.length - safeStart)} h</span></label>
             <input id="dur" type="range" min={6} max={Math.max(6, weather.length - safeStart)} step={6} value={Math.min(dur, weather.length - safeStart)} onChange={(e) => setDur(Number(e.target.value))} className="w-full accent-[#c2410c]" />
           </div>
+          <fieldset>
+            <legend className="label">Who lives here?</legend>
+            <div className="space-y-1 text-sm">
+              <label className="flex items-start gap-2"><input type="radio" name="occ" className="mt-1" checked={threshold === 103} onChange={() => setThreshold(103)} />Healthy adults: count hours until heat index Danger (103°F)</label>
+              <label className="flex items-start gap-2"><input type="radio" name="occ" className="mt-1" checked={threshold === 90} onChange={() => setThreshold(90)} />Older adult, infant or someone medically vulnerable: count until Extreme caution (90°F)</label>
+            </div>
+          </fieldset>
           <div className="flex gap-2" role="group" aria-label="Units">
             {(["F", "C"] as const).map((u) => <button key={u} className={`btn flex-1 !py-1.5 text-xs ${unit === u ? "btn-primary" : "btn-ghost"}`} aria-pressed={unit === u} onClick={() => setUnit(u)}>°{u}</button>)}
           </div>
@@ -161,7 +169,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
               <div className={`card p-4 ${res.summary.hoursToDanger !== null && res.summary.hoursToDanger < 24 ? "border-brand/50 bg-brand-soft" : ""}`}>
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">Safe hours after the power fails</p>
                 <p className="mt-1 text-4xl font-semibold tabular text-brand">{fmtH(res.summary.hoursToDanger, res.scenario.outageHours)}</p>
-                <p className="text-xs text-muted">until indoor heat index first reaches Danger (103°F)</p>
+                <p className="text-xs text-muted">until indoor heat index first reaches {threshold === 103 ? "Danger (103°F)" : "Extreme caution (90°F)"}</p>
               </div>
               <div className="card p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">Hottest indoors</p>

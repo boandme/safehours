@@ -12,7 +12,7 @@ export const viewport: Viewport = { themeColor: "#1b1f2e", width: "device-width"
 
 const NAV = [
   ["/simulate", "Simulate"],
-  ["/compare", "Compare homes"],
+  ["/compare", "Compare"],
   ["/method", "Method"],
 ] as const;
 

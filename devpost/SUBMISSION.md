@@ -17,6 +17,7 @@ Those results come from research-grade climate and building-energy models. I wan
   - the hottest indoor temperature and heat index,
   - hours in each NWS heat-index category,
   - an hour-by-hour chart of indoor air, indoor heat index and outdoor air.
+- **Who lives here?** For an older adult, an infant or someone medically vulnerable, safe hours can be counted to the more cautious Extreme caution level (90°F) instead.
 - **Upgrades ranked.** The same outage is re-run with a cool roof, attic insulation, window shading, night ventilation and all of them together, ranked by safe hours gained. For example, a 1960s house in Houston's July 2024 weather reaches Danger 15 hours after the power fails, and a cool roof alone keeps it out of Danger for the whole 72-hour outage.
 - **Battery-powered cool room.** Pick a battery size and see how many hours it can run a small AC in one room, and how many kWh the whole outage would need.
 - **Compare homes.** A city-planner table that runs every home type through every heat wave (64 simulations), as built and with all passive measures. Older manufactured homes and top-floor apartments stand out as the ones to reach first.
@@ -33,7 +34,7 @@ Those results come from research-grade climate and building-energy models. I wan
 - **Cool room:** one room's share of the whole-house cooling load hour by hour, divided by an AC coefficient of performance of 2.8, drawn from the battery.
 
 ## How we built it
-I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with server API routes for `/api/simulate`, `/api/compare` (pre-computed matrix) and `/api/weather` (NASA POWER proxy). The thermal model, heat index, psychrometrics and battery sizing are my own TypeScript, and the charts are custom SVG. A Python script rebuilds the bundled weather from NASA POWER. There are 12 automated tests (Vitest):
+I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with server API routes for `/api/simulate`, `/api/compare` (pre-computed matrix) and `/api/weather` (NASA POWER proxy). The thermal model, heat index, psychrometrics and battery sizing are my own TypeScript, and the charts are custom SVG. A Python script rebuilds the bundled weather from NASA POWER. There are 13 automated tests (Vitest):
 - the heat index reproduces NWS chart values (90°F/60% → 100°F, 96°F/50% → 108°F, 100°F/40% → 109°F, 86°F/90% → 105°F);
 - the model converges to the analytical steady-state energy balance and relaxes monotonically without gains;
 - the AC holds the setpoint exactly while recording a cooling load;

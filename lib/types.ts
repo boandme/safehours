@@ -35,6 +35,8 @@ export interface Scenario {
   outageHours: number;
   nightVent: boolean;
   nightAch: number;
+  /** heat index (deg F) that ends the 'safe hours' count; 103 = NWS Danger, 90 = Extreme caution */
+  thresholdF?: number;
 }
 
 export interface SimHour {

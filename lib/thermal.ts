@@ -118,7 +118,7 @@ export function summarize(hours: SimHour[], sc: Scenario): SimSummary {
   for (const h of outage) byCat[category(h.hiF).key]++;
   const on = hours.filter((h) => h.powerOn);
   return {
-    hoursToDanger: first(103),
+    hoursToDanger: first(sc.thresholdF ?? 103),
     hoursToExtremeCaution: first(90),
     peakInC: Math.max(...outage.map((h) => h.inC)),
     peakHiF: Math.max(...outage.map((h) => h.hiF)),
