@@ -23,7 +23,7 @@ Those results come from research-grade climate and building-energy models. I wan
 - **Compare homes.** A city-planner table that runs every home type through every heat wave (64 simulations), as built and with all passive measures. Older manufactured homes and top-floor apartments stand out as the ones to reach first.
 
 ## Methodology
-- **Weather:** NASA POWER hourly 2 m temperature, relative humidity, global horizontal irradiance and 2 m wind (local standard time), bundled for Phoenix 2023, Houston 2024, Portland 2021, Austin 2023, Atlanta 2019, Detroit 2024, New York 2006 and Las Vegas 2024. A server route proxies NASA POWER for any point and up to 14 days, and needs no key.
+- **Weather:** NASA POWER hourly 2 m temperature, relative humidity, global horizontal irradiance and 2 m wind (local standard time), bundled for Phoenix 2023, Houston 2024, Portland 2021, Austin 2023, Atlanta 2019, Detroit 2024, New York 2006 and Las Vegas 2024. The app can fetch NASA POWER for any point and up to 14 days, and needs no key.
 - **Building model:** a two-node 2R2C thermal network (indoor air with furnishings, and building mass), integrated with 1-minute explicit-Euler steps:
   - conduction through walls and windows (UA),
   - the roof through a sol-air temperature (Tₒ + αG/hₒ − 3.9 K, with a wind-dependent hₒ), passed partly through a ventilated attic or fully through a flat roof,
@@ -34,7 +34,7 @@ Those results come from research-grade climate and building-energy models. I wan
 - **Cool room:** one room's share of the whole-house cooling load hour by hour, divided by an AC coefficient of performance of 2.8, drawn from the battery.
 
 ## How we built it
-I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with server API routes for `/api/simulate`, `/api/compare` (pre-computed matrix) and `/api/weather` (NASA POWER proxy). The thermal model, heat index, psychrometrics and battery sizing are my own TypeScript, and the charts are custom SVG. A Python script rebuilds the bundled weather from NASA POWER. There are 13 automated tests (Vitest):
+I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with API route handlers for `/api/simulate`, `/api/compare` (the 64-run table) and `/api/weather` (NASA POWER). The live site is a static build on GitHub Pages that runs them in the browser. The thermal model, heat index, psychrometrics and battery sizing are custom TypeScript, and the charts are custom SVG. A Python script rebuilds the bundled weather from NASA POWER. There are 13 automated tests (Vitest):
 - the heat index reproduces NWS chart values (90°F/60% → 100°F, 96°F/50% → 108°F, 100°F/40% → 109°F, 86°F/90% → 105°F);
 - the model converges to the analytical steady-state energy balance and relaxes monotonically without gains;
 - the AC holds the setpoint exactly while recording a cooling load;
@@ -78,11 +78,11 @@ I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with ser
 4. NASA Prediction Of Worldwide Energy Resources (POWER), hourly API. https://power.larc.nasa.gov/
 
 # Technologies used
-Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Python, NASA POWER API, Vitest, Playwright, Vercel
+Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Python, NASA POWER API, Vitest, Playwright, GitHub Pages
 
 # Built with
-Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Python, NASA POWER API, Vitest, Playwright, Vercel
+Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Python, NASA POWER API, Vitest, Playwright, GitHub Pages
 
 # Links
 - GitHub: https://github.com/boandme/smart-infrastructure-project
-- Website: PENDING_DEPLOY
+- Website: https://boandme.github.io/smart-infrastructure-project/

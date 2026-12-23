@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useEffect, useMemo, useState } from "react";
 import { CategoryBar, HourChart } from "./HourChart";
 import { HOMES } from "@/lib/homes";
@@ -58,7 +59,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
   useEffect(() => {
     const ctrl = new AbortController();
     const t = setTimeout(() => {
-      fetch("/api/simulate", {
+      apiFetch("/api/simulate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...(custom ? { weather: custom.hours } : { eventKey }), home, scenario: { outageStartHour: start, outageHours: dur, thresholdF: threshold }, batteryKWh: battery }),
@@ -108,7 +109,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
               onClick={async () => {
                 setFetching(true);
                 setErr(null);
-                const r = await fetch(`/api/weather?lat=${loc.lat}&lon=${loc.lon}&start=${loc.start}&end=${loc.end}`).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
+                const r = await apiFetch(`/api/weather?lat=${loc.lat}&lon=${loc.lon}&start=${loc.start}&end=${loc.end}`).then((x) => x.json()).catch(() => ({ ok: false, error: "Network error." }));
                 setFetching(false);
                 if (!r.ok) return setErr(r.error);
                 setCustom({ hours: r.hours, name: `${loc.lat}, ${loc.lon} · ${loc.start}–${loc.end}` });

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { EVENTS } from "@/lib/weather";
 import { HOMES, UPGRADES } from "@/lib/homes";
 import { simulate, summarize } from "@/lib/thermal";
@@ -18,5 +17,5 @@ export async function GET() {
       return { key: h.key, name: h.name, base: base.hoursToDanger, upgraded: up.hoursToDanger, peakC: base.peakInC, peakUpC: up.peakInC };
     }),
   }));
-  return NextResponse.json({ scenario: sc, rows });
+  return Response.json({ scenario: sc, rows });
 }

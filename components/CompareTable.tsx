@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { cToF } from "@/lib/heatindex";
 import Link from "next/link";
@@ -17,7 +18,7 @@ function cell(h: number | null) {
 export function CompareTable() {
   const [rows, setRows] = useState<Row[] | null>(null);
   useEffect(() => {
-    fetch("/api/compare").then((r) => r.json()).then((d) => setRows(d.rows));
+    apiFetch("/api/compare").then((r) => r.json()).then((d) => setRows(d.rows));
   }, []);
   if (!rows) return <div className="card p-6 text-muted">Running 64 simulations…</div>;
   const homes = rows[0].homes;

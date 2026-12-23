@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Simulator } from "@/components/Simulator";
+import { SimulatorFromUrl } from "@/components/SimulatorFromUrl";
 
 export const metadata: Metadata = { title: "Simulate · SafeHours" };
 
-export default async function SimPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
-  const { event } = await searchParams;
+export default function SimPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Heat wave + blackout simulator</h1>
@@ -12,7 +11,7 @@ export default async function SimPage({ searchParams }: { searchParams: Promise<
         Real hourly weather from a documented heat wave, a home you can edit, and a power cut you can move. The air conditioner holds 25°C
         (77°F) until the power fails; after that the house heats up on its own.
       </p>
-      <div className="mt-6"><Simulator initialEvent={event} /></div>
+      <div className="mt-6"><SimulatorFromUrl /></div>
     </div>
   );
 }

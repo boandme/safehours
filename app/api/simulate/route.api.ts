@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { EVENTS } from "@/lib/weather";
 import { coolRoom, simulate, summarize } from "@/lib/thermal";
 import { UPGRADES } from "@/lib/homes";
@@ -10,7 +9,7 @@ export async function POST(req: Request) {
   try {
     b = await req.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Request body must be JSON." }, { status: 400 });
+    return Response.json({ ok: false, error: "Request body must be JSON." }, { status: 400 });
   }
   let weather: WeatherHour[] | null = null;
   if (typeof b.eventKey === "string") weather = EVENTS.find((e) => e.key === b.eventKey)?.hours ?? null;
@@ -19,7 +18,7 @@ export async function POST(req: Request) {
     if (w.every((h) => typeof h.t === "string" && [h.tC, h.rh, h.ghi, h.wind].every((x) => typeof x === "number" && Number.isFinite(x))))
       weather = w as unknown as WeatherHour[];
   }
-  if (!weather || weather.length < 24) return NextResponse.json({ ok: false, error: "Choose a heat wave or send at least 24 hours of weather." }, { status: 400 });
+  if (!weather || weather.length < 24) return Response.json({ ok: false, error: "Choose a heat wave or send at least 24 hours of weather." }, { status: 400 });
   const home = parseHome(b.home);
   const sc = parseScenario(b.scenario, weather.length);
   const hours = simulate(home, weather, sc);
@@ -30,7 +29,7 @@ export async function POST(req: Request) {
   });
   const battery = typeof b.batteryKWh === "number" && Number.isFinite(b.batteryKWh) ? Math.min(50, Math.max(0, b.batteryKWh)) : 5;
   const roomArea = typeof b.roomArea === "number" && Number.isFinite(b.roomArea) ? Math.min(home.floorArea, Math.max(5, b.roomArea)) : 14;
-  return NextResponse.json({
+  return Response.json({
     ok: true,
     home,
     scenario: sc,
