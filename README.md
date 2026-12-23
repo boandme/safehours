@@ -1,6 +1,6 @@
 # SafeHours
 
-**Live site: https://boandme.github.io/smart-infrastructure-project/**
+**Live site: https://boandme.github.io/safehours/**
 
 Simulates a home's indoor heat during a real heat wave when the power fails: a two-node (2R2C) building thermal model driven by
 hourly NASA POWER weather, the NWS heat index, ranked passive upgrades, a battery-powered cool room, and a city-wide comparison.

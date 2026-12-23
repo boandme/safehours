@@ -84,5 +84,5 @@ Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Python, NASA POWER API, 
 Next.js, React, TypeScript, Tailwind CSS, Node.js, SVG, Python, NASA POWER API, Vitest, Playwright, GitHub Pages
 
 # Links
-- GitHub: https://github.com/boandme/smart-infrastructure-project
-- Website: https://boandme.github.io/smart-infrastructure-project/
+- GitHub: https://github.com/boandme/safehours
+- Website: https://boandme.github.io/safehours/
