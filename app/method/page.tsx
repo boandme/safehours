@@ -46,6 +46,11 @@ export default function Method() {
         Cool room: one room&apos;s share of the whole-house cooling load (by floor area), divided by an AC coefficient of performance of 2.8, drawn
         hour by hour from the battery.
       </p>
+      <p className="mt-2">
+        The plan card reads these results back in plain words: the clock time of the first outage hour at or above the chosen threshold
+        (weather times are local standard time), the single upgrade with the most safe hours (ties broken by the lower peak), a warning when
+        all passive measures together still reach the threshold, and whether the battery covers the whole outage.
+      </p>
 
       <h2 className="mt-10 text-xl font-semibold">5. Verification</h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-6">
