@@ -275,7 +275,7 @@ function PlanCard({ res, threshold }: { res: Res; threshold: 103 | 90 }) {
         {p.passiveNotEnough && all && (
           <li>
             <strong>Passive upgrades are not enough here.</strong>{" "}
-            <span className="text-muted">Even all of them together reach {level} after {all.summary.hoursToDanger} h, so plan for a cooling centre or backup cooling.</span>
+            <span className="text-muted">Even all of them together reach {level} after {all.summary.hoursToDanger} h, so plan for a cooling center or backup cooling.</span>
           </li>
         )}
         <li>
