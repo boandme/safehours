@@ -17,6 +17,7 @@ Those results come from research-grade climate and building-energy models. I wan
   - the hottest indoor temperature and heat index,
   - hours in each NWS heat-index category,
   - an hour-by-hour chart of indoor air, indoor heat index and outdoor air.
+- **What this means for this outage.** The numbers become a short plan: the clock time to be somewhere cool by (for the 1960s house in Houston's July 2024 weather with the power out from midnight: Tue, Jul 9, 2 PM local standard time), the biggest single fix and what it buys, a warning when even every passive upgrade together is not enough, and whether the chosen battery covers the whole outage.
 - **Who lives here?** For an older adult, an infant or someone medically vulnerable, safe hours can be counted to the more cautious Extreme caution level (90°F) instead.
 - **Upgrades ranked.** The same outage is re-run with a cool roof, attic insulation, window shading, night ventilation and all of them together, ranked by safe hours gained. For example, a 1960s house in Houston's July 2024 weather reaches Danger 15 hours after the power fails, and a cool roof alone keeps it out of Danger for the whole 72-hour outage.
 - **Battery-powered cool room.** Pick a battery size and see how many hours it can run a small AC in one room, and how many kWh the whole outage would need.
@@ -34,12 +35,13 @@ Those results come from research-grade climate and building-energy models. I wan
 - **Cool room:** one room's share of the whole-house cooling load hour by hour, divided by an AC coefficient of performance of 2.8, drawn from the battery.
 
 ## How we built it
-I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with API route handlers for `/api/simulate`, `/api/compare` (the 64-run table) and `/api/weather` (NASA POWER). The live site is a static build on GitHub Pages that runs them in the browser. The thermal model, heat index, psychrometrics and battery sizing are custom TypeScript, and the charts are custom SVG. A Python script rebuilds the bundled weather from NASA POWER. There are 13 automated tests (Vitest):
+I built it as a Next.js (App Router, TypeScript) app with Tailwind CSS, with API route handlers for `/api/simulate`, `/api/compare` (the 64-run table) and `/api/weather` (NASA POWER). The live site is a static build on GitHub Pages that runs them in the browser. The thermal model, heat index, psychrometrics and battery sizing are custom TypeScript, and the charts are custom SVG. A Python script rebuilds the bundled weather from NASA POWER. There are 17 automated tests (Vitest):
 - the heat index reproduces NWS chart values (90°F/60% → 100°F, 96°F/50% → 108°F, 100°F/40% → 109°F, 86°F/90% → 105°F);
 - the model converges to the analytical steady-state energy balance and relaxes monotonically without gains;
 - the AC holds the setpoint exactly while recording a cooling load;
 - on Phoenix 2023, a newer home outlasts an older one, every passive upgrade lowers the peak, and combining them helps most;
 - battery sizing scales correctly, untrusted inputs are clamped, and NASA POWER's −999 missing values are dropped.
+- the outage plan picks the right deadline hour and the best single upgrade, and says when passive measures are not enough.
 
 ## Challenges we ran into
 - **A model that was too hot.** My first version put a 1960s house in Portland at 140°F indoors, 15°C above the outdoor peak. The culprit was treating the ceiling as if it were the sun-baked roof deck. Adding a ventilated-attic factor and a realistic window solar factor (orientation, overhangs and curtains averaged) brought peaks to roughly the outdoor peak for ordinary houses. Light, flat-roofed manufactured homes still run hotter than outdoors, as they should.

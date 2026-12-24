@@ -5,6 +5,7 @@ import { CategoryBar, HourChart } from "./HourChart";
 import { HOMES } from "@/lib/homes";
 import { EVENTS } from "@/lib/weather";
 import { cToF } from "@/lib/heatindex";
+import { outagePlan } from "@/lib/plan";
 import type { Home, SimHour, SimSummary, WeatherHour } from "@/lib/types";
 
 interface UpgradeRes {
@@ -183,6 +184,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
                 <p className="text-xs text-muted">of the {res.scenario.outageHours}-hour outage</p>
               </div>
             </div>
+            <PlanCard res={res} threshold={threshold} />
             <section className="card p-4 sm:p-5" aria-labelledby="ch-h">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 id="ch-h" className="font-semibold">{custom ? custom.name : `${ev?.city} · ${ev?.label}`} · {res.home.name}</h2>
@@ -237,5 +239,52 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
         )}
       </div>
     </div>
+  );
+}
+
+function PlanCard({ res, threshold }: { res: Res; threshold: 103 | 90 }) {
+  const p = outagePlan(res);
+  const T = res.scenario.outageHours;
+  const level = threshold === 103 ? "Danger" : "Extreme caution";
+  const all = res.upgrades.find((u) => u.key === "all");
+  return (
+    <section aria-labelledby="plan-h" className="card border-2 border-ink/80 p-4 sm:p-5">
+      <h2 id="plan-h" className="text-xs font-semibold uppercase tracking-wide text-muted">What this means for this outage</h2>
+      <ul className="mt-2 space-y-2 text-sm">
+        <li>
+          {p.deadline ? (
+            <>
+              <strong className="text-base text-brand">Be somewhere cool by {label(p.deadline)}.</strong>{" "}
+              <span className="text-muted">
+                (Local standard time, as in the weather data.) That is {p.safeHours} hours after the power fails, when the indoor heat index first reaches {level}.
+                {threshold === 103 && " For an older adult, an infant or someone medically vulnerable, choose the stricter setting on the left."}
+              </span>
+            </>
+          ) : (
+            <strong className="text-base">This home stays below {level} for the whole {T}-hour outage.</strong>
+          )}
+        </li>
+        {p.best && (
+          <li>
+            <strong>Biggest single fix: {p.best.name}.</strong>{" "}
+            <span className="text-muted">
+              {p.best.safeHours === null ? `It keeps the home below ${level} for the whole outage` : `${p.best.safeHours} safe hours`} (+{p.best.gained} h).
+            </span>
+          </li>
+        )}
+        {p.passiveNotEnough && all && (
+          <li>
+            <strong>Passive upgrades are not enough here.</strong>{" "}
+            <span className="text-muted">Even all of them together reach {level} after {all.summary.hoursToDanger} h, so plan for a cooling centre or backup cooling.</span>
+          </li>
+        )}
+        <li>
+          <strong>Backup:</strong>{" "}
+          <span className="text-muted">
+            a {p.battery.kWh} kWh battery runs one cool room for {p.battery.coversAll ? `the whole ${T} hours` : `${p.battery.coveredHours} of ${T} hours; about ${p.battery.neededKWh.toFixed(1)} kWh would cover all of it`}.
+          </span>
+        </li>
+      </ul>
+    </section>
   );
 }
