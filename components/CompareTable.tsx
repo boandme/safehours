@@ -23,7 +23,7 @@ export function CompareTable() {
   if (!rows) return <div className="card p-6 text-muted">Running 64 simulations…</div>;
   const homes = rows[0].homes;
   return (
-    <div className="card overflow-x-auto">
+    <div className="card relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <caption className="sr-only">Safe hours before indoor heat index reaches Danger, as built and with all passive measures</caption>
         <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
