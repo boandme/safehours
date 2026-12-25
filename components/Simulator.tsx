@@ -325,6 +325,13 @@ function PlanCard({ res, threshold, deg, unit, place }: { res: Res; threshold: 1
           </div>
         )}
         <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
+          <dt className="font-bold">Finding a cooling center</dt>
+          <dd>
+            Call 2-1-1, the free local help line in most of the US (<a className="underline" href="https://www.211.org/">211.org</a>), and
+            ask for the nearest cooling center and its hours. Do this before the power fails, while your phone is charged.
+          </dd>
+        </div>
+        <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
           <dt className="font-bold">Backup power</dt>
           <dd>
             A {p.battery.kWh} kWh battery runs one cool room for{" "}
