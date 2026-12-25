@@ -283,7 +283,7 @@ function PlanCard({ res, threshold, deg, unit, place }: { res: Res; threshold: 1
         {p.deadline
           ? `That is ${p.safeHours} ${p.safeHours === 1 ? "hour" : "hours"} after the power fails, when the indoor heat index first reaches ${level}. Times are local standard time, as in the weather data.`
           : `The indoor heat index peaks at ${hi(res.summary.peakHiF)}.`}
-        {threshold === 103 && " For an older adult, an infant or someone medically vulnerable, choose the stricter setting under Who lives here."}
+        {threshold === 103 && " For an older adult, an infant or someone medically vulnerable, choose the second option under “Who lives here?”"}
       </p>
 
       <dl className="mt-6 divide-y divide-line border-y border-line">
