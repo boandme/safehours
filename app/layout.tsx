@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { Public_Sans } from "next/font/google";
+import { Libre_Franklin } from "next/font/google";
 import "./globals.css";
 
-const text = Public_Sans({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+const text = Libre_Franklin({ subsets: ["latin"], variable: "--font-text", display: "swap" });
 
 export const metadata: Metadata = {
   title: "SafeHours: how long a home stays safe in a heat wave blackout",

@@ -2,7 +2,7 @@
 
 /*
   SafeHours design tokens: a household heat emergency plan sheet.
-  Type: Public Sans (text and headings), bundled with next/font.
+  Type: Libre Franklin (text and heavy headings), bundled with next/font.
   Colour jobs: ink = text and the primary action; heat = the indoor-air line and the NWS heat index categories (data only);
   cool (sage) = anything that protects (upgrades, battery, "stays safe"); warn = cautions.
   Spacing: Tailwind's 4 px scale in steps of 1, 2, 3, 4, 6, 8, 12.
