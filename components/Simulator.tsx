@@ -243,6 +243,12 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
 
 const clock = (t: string) =>
   new Date(Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10))).toLocaleString("en-US", { weekday: "short", hour: "numeric", timeZone: "UTC" });
+const listTimes = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+/** The hour before a timestamp, as a timestamp. */
+const before = (t: string) => {
+  const d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10)) - 3600000);
+  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}`;
+};
 /** End of an inclusive hour window: the hour after the last one. */
 const after = (t: string) => {
   const d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10)) + 3600000);
@@ -283,7 +289,7 @@ function PlanCard({ res, threshold, deg, unit, place }: { res: Res; threshold: 1
       <dl className="mt-6 divide-y divide-line border-y border-line">
         {windows.length > 0 && (
           <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
-            <dt className="font-bold">Dangerous hours indoors</dt>
+            <dt className="font-bold">{threshold === 103 ? "Dangerous hours indoors" : "Hours at Extreme caution or worse"}</dt>
             <dd>
               <ul className="space-y-0.5 tabular">
                 {windows.slice(0, 6).map((w) => (
@@ -293,6 +299,10 @@ function PlanCard({ res, threshold, deg, unit, place }: { res: Res; threshold: 1
                 ))}
                 {windows.length > 6 && <li className="text-muted">and {windows.length - 6} more stretches</li>}
               </ul>
+              <p className="mt-2">
+                <span className="font-bold">If someone checks in:</span> come by before each stretch starts, at{" "}
+                {listTimes(windows.slice(0, 6).map((w) => clock(before(w.from))))}, to move them somewhere cool or switch on backup cooling.
+              </p>
               <p className="mt-1 text-muted">
                 {atRisk} of the {T} outage hours are at {level} or worse. Hottest indoors {deg(res.summary.peakInC)}, heat index {hi(res.summary.peakHiF)}.
               </p>
@@ -325,7 +335,7 @@ function PlanCard({ res, threshold, deg, unit, place }: { res: Res; threshold: 1
 
       <div className="print-only mt-6">
         <p className="font-bold">Fill in before the heat wave</p>
-        <dl className="mt-2 space-y-5">
+        <dl className="mt-2 space-y-4">
           {["Nearest cooling center and its hours", "How I will get there", "Who checks on me, and when", "Their phone number"].map((x) => (
             <div key={x} className="grid grid-cols-[16rem_1fr] items-end gap-4">
               <dt>{x}</dt>
