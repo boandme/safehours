@@ -1,39 +1,62 @@
 @import "tailwindcss";
 
+/*
+  SafeHours design tokens: a household heat emergency plan sheet.
+  Type: Public Sans (text and headings), bundled with next/font.
+  Colour jobs: ink = text and the primary action; heat = the indoor-air line and the NWS heat index categories (data only);
+  cool (sage) = anything that protects (upgrades, battery, "stays safe"); warn = cautions.
+  Spacing: Tailwind's 4 px scale in steps of 1, 2, 3, 4, 6, 8, 12.
+*/
 @theme {
-  --color-ink: #1b1f2e;
-  --color-muted: #4d5a6b;
-  --color-line: #dbe1e8;
-  --color-paper: #f8f7f5;
-  --color-brand: #c2410c;
-  --color-brand-dark: #9a3412;
-  --color-brand-soft: #fff1e6;
-  --color-coral: #c2492f;
-  --color-coral-soft: #fdeee9;
-  --color-sage: #1f6f8b;
-  --color-sage-soft: #e5f2f7;
-  --color-warn: #8a5300;
-  --color-warn-soft: #fff4df;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #1a1f2b;
+  --color-muted: #4c5563;
+  --color-line: #d9dde3;
+  --color-rule: #1a1f2b;
+  --color-paper: #f3f4f6;
+  --color-brand: #1a1f2b;
+  --color-brand-dark: #000000;
+  --color-brand-soft: #eceef2;
+  --color-heat: #b93a0b;
+  --color-heat-soft: #fdeee6;
+  --color-coral: #b93a0b;
+  --color-coral-soft: #fdeee6;
+  --color-sage: #1b6580;
+  --color-sage-soft: #e4f0f5;
+  --color-warn: #7d4e00;
+  --color-warn-soft: #fcf1da;
+  --font-sans: var(--font-text), "Segoe UI", Roboto, Arial, sans-serif;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html { background: #fff; color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-size: 1.0625rem; line-height: 1.55; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 @layer base {
-  :focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 3px solid #e09a00; outline-offset: 2px; }
 }
 .tabular { font-variant-numeric: tabular-nums; }
-.card { background: #fff; border: 1px solid var(--color-line); border-radius: 14px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 10px; padding: .55rem 1rem; font-weight: 600; font-size: .92rem; transition: background .15s; }
+.card { background: #fff; border: 1px solid var(--color-line); }
+.sheet { border-top: 4px solid var(--color-rule); padding-top: 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1rem; min-height: 2.75rem; font-weight: 700; font-size: .95rem; border: 2px solid transparent; transition: background-color .12s, border-color .12s; }
 .btn-primary { background: var(--color-brand); color: #fff; }
-.btn-primary:hover { background: var(--color-brand-dark); }
-.btn-ghost { background: #fff; border: 1px solid var(--color-line); color: var(--color-ink); }
-.btn-ghost:hover { background: var(--color-brand-soft); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.field { width: 100%; border: 1px solid #c3ccd8; border-radius: 8px; padding: .45rem .6rem; background: #fff; font-size: .92rem; }
-.label { display: block; font-size: .78rem; font-weight: 600; color: var(--color-muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .03em; }
+.btn-primary:hover { background: #000; text-decoration: underline; text-underline-offset: 3px; }
+.btn-ghost { background: #fff; border-color: var(--color-ink); color: var(--color-ink); }
+.btn-ghost:hover { background: var(--color-brand-soft); text-decoration: underline; text-underline-offset: 3px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.field { width: 100%; border: 1px solid #7b8494; padding: .5rem .6rem; min-height: 2.75rem; background: #fff; font-size: 1rem; }
+.label { display: block; font-size: .95rem; font-weight: 700; color: var(--color-ink); margin-bottom: .25rem; }
+.link { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { text-decoration-thickness: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.print-only { display: none; }
 @media print {
   header, footer, .no-print { display: none !important; }
-  body { background: #fff; }
-  .card { border-color: #bbb; }
+  .print-only { display: block !important; }
+  body { min-height: 0 !important; }
+  main > div { padding-top: 0 !important; padding-bottom: 0 !important; }
+  html, body { background: #fff; font-size: 11pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  section, li, tr { break-inside: avoid; }
 }

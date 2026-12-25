@@ -5,7 +5,7 @@ import { CategoryBar, HourChart } from "./HourChart";
 import { HOMES } from "@/lib/homes";
 import { EVENTS } from "@/lib/weather";
 import { cToF } from "@/lib/heatindex";
-import { outagePlan } from "@/lib/plan";
+import { outagePlan, riskWindows } from "@/lib/plan";
 import type { Home, SimHour, SimSummary, WeatherHour } from "@/lib/types";
 
 interface UpgradeRes {
@@ -85,9 +85,9 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
 
   return (
     <div className="grid gap-6 lg:grid-cols-4">
-      <aside className="space-y-4 lg:col-span-1">
-        <div className="card space-y-3 p-4">
-          <div>
+      <aside id="settings" className="no-print order-last space-y-4 lg:order-none lg:col-span-1">
+        <div className="sheet space-y-4">
+          <div className="hidden lg:block">
             <label className="label" htmlFor="ev">Heat wave</label>
             <select id="ev" className="field" value={custom ? "custom" : eventKey} onChange={(e) => { if (e.target.value !== "custom") { setCustom(null); setEventKey(e.target.value); } }}>
               {EVENTS.map((e) => <option key={e.key} value={e.key}>{e.city} · {e.label}</option>)}
@@ -95,7 +95,7 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
             </select>
           </div>
           <details className="text-sm">
-            <summary className="cursor-pointer font-semibold text-brand">Use any location and dates</summary>
+            <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">Use any location and dates</summary>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {(["lat", "lon", "start", "end"] as const).map((k) => (
                 <div key={k}>
@@ -121,34 +121,34 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
               {fetching ? "Fetching from NASA POWER…" : "Fetch weather"}
             </button>
           </details>
-          <div>
+          <div className="hidden lg:block">
             <label className="label" htmlFor="home">Home</label>
             <select id="home" className="field" value={home.key} onChange={(e) => setHome(HOMES.find((h) => h.key === e.target.value)!)}>
               {HOMES.map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}
             </select>
-            <p className="mt-1 text-xs text-muted">{home.description}</p>
+            <p className="mt-1 text-sm text-muted">{home.description}</p>
           </div>
           <div>
             <label className="label" htmlFor="start">Power fails at <span className="normal-case tabular">{label(weather[safeStart].t)}</span></label>
-            <input id="start" type="range" min={0} max={maxStart} value={safeStart} onChange={(e) => setStart(Number(e.target.value))} className="w-full accent-[#c2410c]" />
+            <input id="start" type="range" min={0} max={maxStart} value={safeStart} onChange={(e) => setStart(Number(e.target.value))} className="w-full accent-[#1a1f2b]" />
           </div>
           <div>
             <label className="label" htmlFor="dur">Outage length <span className="normal-case tabular">{Math.min(dur, weather.length - safeStart)} h</span></label>
-            <input id="dur" type="range" min={6} max={Math.max(6, weather.length - safeStart)} step={6} value={Math.min(dur, weather.length - safeStart)} onChange={(e) => setDur(Number(e.target.value))} className="w-full accent-[#c2410c]" />
+            <input id="dur" type="range" min={6} max={Math.max(6, weather.length - safeStart)} step={6} value={Math.min(dur, weather.length - safeStart)} onChange={(e) => setDur(Number(e.target.value))} className="w-full accent-[#1a1f2b]" />
           </div>
           <fieldset>
             <legend className="label">Who lives here?</legend>
-            <div className="space-y-1 text-sm">
+            <div className="space-y-2">
               <label className="flex items-start gap-2"><input type="radio" name="occ" className="mt-1" checked={threshold === 103} onChange={() => setThreshold(103)} />Healthy adults: count hours until heat index Danger (103°F)</label>
               <label className="flex items-start gap-2"><input type="radio" name="occ" className="mt-1" checked={threshold === 90} onChange={() => setThreshold(90)} />Older adult, infant or someone medically vulnerable: count until Extreme caution (90°F)</label>
             </div>
           </fieldset>
           <div className="flex gap-2" role="group" aria-label="Units">
-            {(["F", "C"] as const).map((u) => <button key={u} className={`btn flex-1 !py-1.5 text-xs ${unit === u ? "btn-primary" : "btn-ghost"}`} aria-pressed={unit === u} onClick={() => setUnit(u)}>°{u}</button>)}
+            {(["F", "C"] as const).map((u) => <button key={u} className={`btn flex-1 ${unit === u ? "btn-primary" : "btn-ghost"}`} aria-pressed={unit === u} onClick={() => setUnit(u)}>°{u}</button>)}
           </div>
         </div>
-        <details className="card p-4 text-sm">
-          <summary className="cursor-pointer font-semibold">Edit the home&apos;s physics</summary>
+        <details className="sheet">
+          <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">Edit the home&apos;s physics</summary>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {EDIT.map((f) => (
               <div key={f.k}>
@@ -163,31 +163,30 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
         </details>
       </aside>
 
-      <div className="space-y-5 lg:col-span-3">
-        {err && <div role="alert" className="rounded-xl border border-brand/30 bg-brand-soft px-4 py-3 text-sm text-brand-dark">{err}</div>}
+      <div className="space-y-10 lg:col-span-3">
+        <div className="no-print grid gap-3 sm:grid-cols-2 lg:hidden">
+          <div>
+            <label className="label" htmlFor="ev-m">Heat wave</label>
+            <select id="ev-m" className="field" value={custom ? "custom" : eventKey} onChange={(e) => { if (e.target.value !== "custom") { setCustom(null); setEventKey(e.target.value); } }}>
+              {EVENTS.map((e) => <option key={e.key} value={e.key}>{e.city} · {e.label}</option>)}
+              {custom && <option value="custom">{custom.name}</option>}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="home-m">Home</label>
+            <select id="home-m" className="field" value={home.key} onChange={(e) => setHome(HOMES.find((h) => h.key === e.target.value)!)}>
+              {HOMES.map((h) => <option key={h.key} value={h.key}>{h.name}</option>)}
+            </select>
+          </div>
+          <p className="text-muted sm:col-span-2"><a className="link" href="#settings">Power cut time, who lives here and more settings</a> are below the charts.</p>
+        </div>
+        {err && <div role="alert" className="border-2 border-heat bg-heat-soft px-4 py-3 text-heat">{err}</div>}
         {res && (
           <>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className={`card p-4 ${res.summary.hoursToDanger !== null && res.summary.hoursToDanger < 24 ? "border-brand/50 bg-brand-soft" : ""}`}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Safe hours after the power fails</p>
-                <p className="mt-1 text-4xl font-semibold tabular text-brand">{fmtH(res.summary.hoursToDanger, res.scenario.outageHours)}</p>
-                <p className="text-xs text-muted">until indoor heat index first reaches {threshold === 103 ? "Danger (103°F)" : "Extreme caution (90°F)"}</p>
-              </div>
-              <div className="card p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Hottest indoors</p>
-                <p className="mt-1 text-4xl font-semibold tabular">{deg(res.summary.peakInC)}</p>
-                <p className="text-xs text-muted tabular">peak heat index {unit === "F" ? `${Math.round(res.summary.peakHiF)}°F` : `${(((res.summary.peakHiF - 32) * 5) / 9).toFixed(1)}°C`}</p>
-              </div>
-              <div className="card p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Hours at Danger or worse</p>
-                <p className="mt-1 text-4xl font-semibold tabular">{(res.summary.hoursByCategory["danger"] ?? 0) + (res.summary.hoursByCategory["extreme-danger"] ?? 0)} h</p>
-                <p className="text-xs text-muted">of the {res.scenario.outageHours}-hour outage</p>
-              </div>
-            </div>
-            <PlanCard res={res} threshold={threshold} />
-            <section className="card p-4 sm:p-5" aria-labelledby="ch-h">
+            <PlanCard res={res} threshold={threshold} deg={deg} unit={unit} place={custom ? custom.name : `${ev?.city}, ${ev?.label}`} />
+            <section className="no-print sheet" aria-labelledby="ch-h">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="ch-h" className="font-semibold">{custom ? custom.name : `${ev?.city} · ${ev?.label}`} · {res.home.name}</h2>
+                <h2 id="ch-h" className="text-xl">{custom ? custom.name : `${ev?.city} · ${ev?.label}`} · {res.home.name}</h2>
                 <label className="flex items-center gap-2 text-sm">
                   <span className="text-muted">Compare with</span>
                   <select className="field !w-auto" value={cmp} onChange={(e) => setCmp(e.target.value)} aria-label="Compare with upgrade">
@@ -198,41 +197,41 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
               <HourChart hours={res.hours} compareIn={cmpUp?.inC} compareLabel={`indoor air with ${cmpUp?.name.toLowerCase()}`} unit={unit} />
               <div className="mt-4"><CategoryBar hoursByCategory={res.summary.hoursByCategory} total={res.scenario.outageHours} /></div>
             </section>
-            <div className="grid gap-5 lg:grid-cols-5">
-              <section className="card overflow-hidden lg:col-span-3" aria-labelledby="up-h">
-                <h2 id="up-h" className="border-b border-line px-5 py-3 font-semibold">Which upgrade buys the most safe hours?</h2>
-                <ul className="divide-y divide-line">
+            <div className="no-print grid gap-10 lg:grid-cols-5">
+              <section className="sheet lg:col-span-3" aria-labelledby="up-h">
+                <h2 id="up-h" className="text-xl">Which upgrade buys the most safe hours?</h2>
+                <ul className="mt-2 divide-y divide-line">
                   {sorted.map((u) => {
                     const h = u.summary.hoursToDanger ?? res.scenario.outageHours;
                     return (
-                      <li key={u.key} className="px-5 py-3">
+                      <li key={u.key} className="py-3">
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="font-medium">{u.name}</span>
                           <span className="text-sm tabular"><strong>{fmtH(u.summary.hoursToDanger, res.scenario.outageHours)}</strong> · peak {deg(u.summary.peakInC)}</span>
                         </div>
-                        <div className="mt-1.5 h-2 rounded-full bg-paper" aria-hidden="true">
-                          <div className={`h-2 rounded-full ${u.key === "none" ? "bg-ink/40" : "bg-sage"}`} style={{ width: `${(h / res.scenario.outageHours) * 100}%` }} />
+                        <div className="mt-1.5 h-2 bg-paper" aria-hidden="true">
+                          <div className={`h-2 ${u.key === "none" ? "bg-ink/40" : "bg-sage"}`} style={{ width: `${(h / res.scenario.outageHours) * 100}%` }} />
                         </div>
-                        <p className="mt-1 text-xs text-muted">{u.detail}</p>
+                        <p className="mt-1 text-sm text-muted">{u.detail}</p>
                       </li>
                     );
                   })}
                 </ul>
               </section>
-              <section className="card space-y-3 p-5 lg:col-span-2" aria-labelledby="cr-h">
-                <h2 id="cr-h" className="font-semibold">Battery-powered cool room</h2>
-                <p className="text-sm text-muted">
+              <section className="sheet space-y-3 lg:col-span-2" aria-labelledby="cr-h">
+                <h2 id="cr-h" className="text-xl">Battery-powered cool room</h2>
+                <p className="text-muted">
                   A small air conditioner keeps one {res.coolRoom.roomArea} m² room at 25°C (77°F), running on a home battery.
                 </p>
                 <div>
                   <label className="label" htmlFor="bat">Battery size <span className="normal-case tabular">{battery} kWh</span></label>
-                  <input id="bat" type="range" min={1} max={30} value={battery} onChange={(e) => setBattery(Number(e.target.value))} className="w-full accent-[#1f6f8b]" />
+                  <input id="bat" type="range" min={1} max={30} value={battery} onChange={(e) => setBattery(Number(e.target.value))} className="w-full accent-[#1b6580]" />
                 </div>
-                <dl className="grid grid-cols-2 gap-3 text-sm tabular">
-                  <div className="rounded-lg bg-paper p-3"><dt className="text-muted">Covers</dt><dd className="text-2xl font-semibold text-sage">{res.coolRoom.coveredHours} h</dd></div>
-                  <div className="rounded-lg bg-paper p-3"><dt className="text-muted">Whole outage needs</dt><dd className="text-2xl font-semibold">{res.coolRoom.neededKWh.toFixed(1)} kWh</dd></div>
+                <dl className="grid grid-cols-2 border-y border-line tabular">
+                  <div className="py-3 pr-3"><dt className="text-muted">Covers</dt><dd className="text-2xl font-extrabold text-sage">{res.coolRoom.coveredHours} h</dd></div>
+                  <div className="border-l border-line py-3 pl-3"><dt className="text-muted">Whole outage needs</dt><dd className="text-2xl font-extrabold">{res.coolRoom.neededKWh.toFixed(1)} kWh</dd></div>
                 </dl>
-                <p className="text-xs text-muted">Average draw {Math.round(res.coolRoom.avgW)} W (AC efficiency COP 2.8). Batteries also need to run a fridge and phones; plan extra.</p>
+                <p className="text-sm text-muted">Average draw {Math.round(res.coolRoom.avgW)} W (AC efficiency COP 2.8). Batteries also need to run a fridge and phones; plan extra.</p>
               </section>
             </div>
           </>
@@ -242,49 +241,108 @@ export function Simulator({ initialEvent = "phoenix-2023" }: { initialEvent?: st
   );
 }
 
-function PlanCard({ res, threshold }: { res: Res; threshold: 103 | 90 }) {
+const clock = (t: string) =>
+  new Date(Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10))).toLocaleString("en-US", { weekday: "short", hour: "numeric", timeZone: "UTC" });
+/** End of an inclusive hour window: the hour after the last one. */
+const after = (t: string) => {
+  const d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10)) + 3600000);
+  return d.toLocaleString("en-US", { weekday: "short", hour: "numeric", timeZone: "UTC" });
+};
+
+function PlanCard({ res, threshold, deg, unit, place }: { res: Res; threshold: 103 | 90; deg: (c: number) => string; unit: "F" | "C"; place: string }) {
   const p = outagePlan(res);
   const T = res.scenario.outageHours;
   const level = threshold === 103 ? "Danger" : "Extreme caution";
   const all = res.upgrades.find((u) => u.key === "all");
+  const windows = riskWindows(res.hours, res.scenario.outageStartHour, T, threshold);
+  const atRisk = windows.reduce((s, w) => s + w.hours, 0);
+  const hi = (f: number) => (unit === "F" ? `${Math.round(f)}°F` : `${(((f - 32) * 5) / 9).toFixed(1)}°C`);
+  const outStart = res.hours[res.scenario.outageStartHour]?.t;
   return (
-    <section aria-labelledby="plan-h" className="card border-2 border-ink/80 p-4 sm:p-5">
-      <h2 id="plan-h" className="text-xs font-semibold uppercase tracking-wide text-muted">What this means for this outage</h2>
-      <ul className="mt-2 space-y-2 text-sm">
-        <li>
-          {p.deadline ? (
-            <>
-              <strong className="text-base text-brand">Be somewhere cool by {label(p.deadline)}.</strong>{" "}
-              <span className="text-muted">
-                (Local standard time, as in the weather data.) That is {p.safeHours} hours after the power fails, when the indoor heat index first reaches {level}.
-                {threshold === 103 && " For an older adult, an infant or someone medically vulnerable, choose the stricter setting on the left."}
-              </span>
-            </>
-          ) : (
-            <strong className="text-base">This home stays below {level} for the whole {T}-hour outage.</strong>
-          )}
-        </li>
+    <section aria-labelledby="plan-h" className="sheet">
+      <div className="print-only mb-4">
+        <p className="text-2xl font-extrabold">Heat outage plan</p>
+        <p>{place} · {res.home.name} · power fails {outStart ? label(outStart) : ""} for {T} hours</p>
+        <p>Counting hours until the indoor heat index reaches {threshold === 103 ? "Danger (103°F), the setting for healthy adults" : "Extreme caution (90°F), the setting for older adults, infants and anyone medically vulnerable"}.</p>
+      </div>
+      <h2 id="plan-h" className="sr-only">Your plan for this outage</h2>
+      {p.deadline ? (
+        <p className="text-3xl font-extrabold leading-tight sm:text-4xl">
+          Be somewhere cool by <span className="text-heat">{label(p.deadline)}</span>
+        </p>
+      ) : (
+        <p className="text-3xl font-extrabold leading-tight text-sage sm:text-4xl">This home stays below {level} for the whole {T}-hour outage</p>
+      )}
+      <p className="mt-2 max-w-3xl">
+        {p.deadline
+          ? `That is ${p.safeHours} ${p.safeHours === 1 ? "hour" : "hours"} after the power fails, when the indoor heat index first reaches ${level}. Times are local standard time, as in the weather data.`
+          : `The indoor heat index peaks at ${hi(res.summary.peakHiF)}.`}
+        {threshold === 103 && " For an older adult, an infant or someone medically vulnerable, choose the stricter setting under Who lives here."}
+      </p>
+
+      <dl className="mt-6 divide-y divide-line border-y border-line">
+        {windows.length > 0 && (
+          <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
+            <dt className="font-bold">Dangerous hours indoors</dt>
+            <dd>
+              <ul className="space-y-0.5 tabular">
+                {windows.slice(0, 6).map((w) => (
+                  <li key={w.from}>
+                    {clock(w.from)} to {after(w.to)} <span className="text-muted">({w.hours} h, up to {hi(w.peakHiF)})</span>
+                  </li>
+                ))}
+                {windows.length > 6 && <li className="text-muted">and {windows.length - 6} more stretches</li>}
+              </ul>
+              <p className="mt-1 text-muted">
+                {atRisk} of the {T} outage hours are at {level} or worse. Hottest indoors {deg(res.summary.peakInC)}, heat index {hi(res.summary.peakHiF)}.
+              </p>
+            </dd>
+          </div>
+        )}
         {p.best && (
-          <li>
-            <strong>Biggest single fix: {p.best.name}.</strong>{" "}
-            <span className="text-muted">
-              {p.best.safeHours === null ? `It keeps the home below ${level} for the whole outage` : `${p.best.safeHours} safe hours`} (+{p.best.gained} h).
-            </span>
-          </li>
+          <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
+            <dt className="font-bold">Biggest single fix</dt>
+            <dd>
+              {p.best.name}: {p.best.safeHours === null ? `keeps the home below ${level} for the whole outage` : `${p.best.safeHours} safe hours`}{" "}
+              <span className="font-semibold text-sage">(+{p.best.gained} h)</span>
+            </dd>
+          </div>
         )}
         {p.passiveNotEnough && all && (
-          <li>
-            <strong>Passive upgrades are not enough here.</strong>{" "}
-            <span className="text-muted">Even all of them together reach {level} after {all.summary.hoursToDanger} h, so plan for a cooling center or backup cooling.</span>
-          </li>
+          <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
+            <dt className="font-bold">Upgrades alone</dt>
+            <dd>Not enough here. Even all of them together reach {level} after {all.summary.hoursToDanger} h, so plan for a cooling center or backup cooling.</dd>
+          </div>
         )}
-        <li>
-          <strong>Backup:</strong>{" "}
-          <span className="text-muted">
-            a {p.battery.kWh} kWh battery runs one cool room for {p.battery.coversAll ? `the whole ${T} hours` : `${p.battery.coveredHours} of ${T} hours; about ${p.battery.neededKWh.toFixed(1)} kWh would cover all of it`}.
-          </span>
-        </li>
-      </ul>
+        <div className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:gap-6">
+          <dt className="font-bold">Backup power</dt>
+          <dd>
+            A {p.battery.kWh} kWh battery runs one cool room for{" "}
+            {p.battery.coversAll ? `the whole ${T} hours.` : `${p.battery.coveredHours} of ${T} hours; about ${p.battery.neededKWh.toFixed(1)} kWh would cover all of it.`}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="print-only mt-6">
+        <p className="font-bold">Fill in before the heat wave</p>
+        <dl className="mt-2 space-y-5">
+          {["Nearest cooling center and its hours", "How I will get there", "Who checks on me, and when", "Their phone number"].map((x) => (
+            <div key={x} className="grid grid-cols-[16rem_1fr] items-end gap-4">
+              <dt>{x}</dt>
+              <dd className="h-6 border-b border-ink" />
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 text-sm">
+          From SafeHours, a simplified building model on real weather. It doesn&apos;t predict conditions in any specific home. In a heat
+          emergency, follow local health guidance, and call 911 for signs of heat stroke.
+        </p>
+      </div>
+
+      <div className="no-print mt-4 flex flex-wrap items-center gap-3">
+        <button className="btn btn-primary" onClick={() => window.print()}>Print this plan</button>
+        <span className="text-muted">One page for the fridge door, with space to write in your nearest cooling center and who checks on you.</span>
+      </div>
     </section>
   );
 }

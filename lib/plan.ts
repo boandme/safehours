@@ -39,3 +39,35 @@ export function outagePlan(r: PlanInput): OutagePlan {
     battery: { kWh: r.coolRoom.batteryKWh, coversAll: r.coolRoom.coveredHours >= T, coveredHours: r.coolRoom.coveredHours, neededKWh: r.coolRoom.neededKWh },
   };
 }
+
+export interface RiskWindow {
+  /** First and last hour (YYYYMMDDHH) at or above the threshold, inclusive. */
+  from: string;
+  to: string;
+  hours: number;
+  peakHiF: number;
+}
+
+/**
+ * Stretches of the outage when the indoor heat index is at or above `thresholdF`, in time order.
+ * Hours with the power on are never counted.
+ */
+export function riskWindows(hours: SimHour[], outageStartHour: number, outageHours: number, thresholdF: number): RiskWindow[] {
+  const out: RiskWindow[] = [];
+  let cur: RiskWindow | null = null;
+  const end = Math.min(hours.length, outageStartHour + outageHours);
+  for (let i = Math.max(0, outageStartHour); i < end; i++) {
+    const h = hours[i];
+    if (!h.powerOn && h.hiF >= thresholdF) {
+      if (!cur) cur = { from: h.t, to: h.t, hours: 0, peakHiF: h.hiF };
+      cur.to = h.t;
+      cur.hours++;
+      cur.peakHiF = Math.max(cur.peakHiF, h.hiF);
+    } else if (cur) {
+      out.push(cur);
+      cur = null;
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}

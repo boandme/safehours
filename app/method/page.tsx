@@ -3,13 +3,12 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Method · SafeHours" };
 
 function Eq({ children }: { children: React.ReactNode }) {
-  return <p className="my-3 overflow-x-auto rounded-lg border border-line bg-white px-4 py-3 font-mono text-sm">{children}</p>;
+  return <p className="my-3 overflow-x-auto border border-line bg-paper px-4 py-3 font-mono text-sm">{children}</p>;
 }
 
 export default function Method() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 leading-relaxed">
-      <p className="text-sm font-semibold uppercase tracking-wider text-brand">Method</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">The model behind SafeHours</h1>
 
       <h2 className="mt-10 text-xl font-semibold">1. Weather</h2>

@@ -40,3 +40,21 @@ describe("outagePlan", () => {
     expect(p.battery.coversAll).toBe(false);
   });
 });
+
+describe("riskWindows", () => {
+  const mk = (his: number[], on: number[] = []) =>
+    his.map((hiF, i) => ({ t: `20230715${String(i).padStart(2, "0")}`, outC: 30, outRh: 30, inC: 30, inRh: 30, hiF, powerOn: on.includes(i), coolingW: 0 }));
+  it("groups consecutive outage hours at or above the threshold", async () => {
+    const { riskWindows } = await import("@/lib/plan");
+    const w = riskWindows(mk([90, 104, 106, 99, 103, 110, 95]), 0, 7, 103);
+    expect(w).toEqual([
+      { from: "2023071501", to: "2023071502", hours: 2, peakHiF: 106 },
+      { from: "2023071504", to: "2023071505", hours: 2, peakHiF: 110 },
+    ]);
+  });
+  it("ignores hours outside the outage and hours with power", async () => {
+    const { riskWindows } = await import("@/lib/plan");
+    expect(riskWindows(mk([110, 110, 110, 110], [1]), 1, 2, 103)).toEqual([{ from: "2023071502", to: "2023071502", hours: 1, peakHiF: 110 }]);
+    expect(riskWindows(mk([80, 85]), 0, 2, 103)).toEqual([]);
+  });
+});
