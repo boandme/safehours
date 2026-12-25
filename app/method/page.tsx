@@ -48,7 +48,7 @@ export default function Method() {
       <p className="mt-2">
         The plan card reads these results back in plain words: the clock time of the first outage hour at or above the chosen threshold
         (weather times are local standard time), the single upgrade with the most safe hours (ties broken by the lower peak), a warning when
-        all passive measures together still reach the threshold, and whether the battery covers the whole outage.
+        all passive measures together still reach the threshold, and whether the battery covers the whole outage. It also lists each stretch of the outage when the indoor heat index is at or above the threshold, from its first hour to the hour after its last, and the printed plan carries the same lines.
       </p>
 
       <h2 className="mt-10 text-xl font-semibold">5. Verification</h2>
