@@ -22,7 +22,27 @@ export function CompareTable() {
   }, []);
   if (!rows) return <div className="card p-6 text-muted">Running 64 simulations…</div>;
   const homes = rows[0].homes;
+  const csv = () => {
+    const head = ["heat_wave", "peak_outdoor_F", ...homes.flatMap((h) => [`${h.name} as built (h)`, `${h.name} all passive (h)`])];
+    const body = rows.map((r) => [
+      `${r.event.city} ${r.event.label}`,
+      Math.round(cToF(r.event.peakC)),
+      ...r.homes.flatMap((h) => [h.base ?? "72+", h.upgraded ?? "72+"]),
+    ]);
+    const q = (v: string | number) => (typeof v === "string" && /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : String(v));
+    const blob = new Blob([[head, ...body].map((row) => row.map(q).join(",")).join("\n") + "\n"], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "safehours-compare.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
   return (
+    <>
+    <div className="mb-4 flex flex-wrap items-center gap-3">
+      <button className="btn btn-ghost" onClick={csv}>Download as CSV</button>
+      <span className="text-muted">Safe hours for every heat wave and home, for a report or a spreadsheet.</span>
+    </div>
     <div className="sheet relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <caption className="sr-only">Safe hours before indoor heat index reaches Danger, as built and with all passive measures</caption>
@@ -72,5 +92,6 @@ export function CompareTable() {
         </tfoot>
       </table>
     </div>
+    </>
   );
 }
